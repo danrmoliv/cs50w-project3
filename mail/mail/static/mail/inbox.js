@@ -20,6 +20,32 @@ function compose_email() {
   document.querySelector('#compose-recipients').value = '';
   document.querySelector('#compose-subject').value = '';
   document.querySelector('#compose-body').value = '';
+
+    
+  formDOM = document.querySelector('#compose-form');
+  formDOM.addEventListener("submit", (event) => { 
+    // event.preventDefault();
+
+    const recipient = document.querySelector('#compose-recipients').value;
+    const subject = document.querySelector('#compose-subject').value;
+    const body = document.querySelector('#compose-body').value;
+
+    fetch('/emails', {
+        method: 'POST',
+        body: JSON.stringify({
+            recipients: recipient,//'baz@example.com',
+            subject: subject, //'Meeting time',
+            body: body, //'How about we meet tomorrow at 3pm?'
+        })
+      })
+      .then(response => response.json())
+      .then(result => {
+          // Print result
+          console.log(result);
+      });
+  
+    console.log(recipient, subject, body)
+  })
 }
 
 function load_mailbox(mailbox) {
