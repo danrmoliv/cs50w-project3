@@ -1,3 +1,25 @@
 textarea {
     min-height: 400px;
 }
+
+.mail-item{
+    border: 1px solid black;
+    display: flex;
+    align-items: center;
+    height: 50px;
+    border-collapse: collapse;
+    margin-bottom: -1px;
+
+}
+
+
+.mail-item > h5{
+    margin-left: 10px;
+    width: 250px;
+}
+
+.mail-item > h6{
+    margin-left: auto;
+    color: gray;
+    margin-right: 10px;
+}

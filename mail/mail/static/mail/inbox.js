@@ -21,7 +21,74 @@ function compose_email() {
   document.querySelector('#compose-subject').value = '';
   document.querySelector('#compose-body').value = '';
 
-    
+  
+}
+
+function load_mailbox(mailbox) {
+  
+  // Show the mailbox and hide other views
+  document.querySelector('#emails-view').style.display = 'block';
+  document.querySelector('#compose-view').style.display = 'none';
+
+  // Show the mailbox name
+  document.querySelector('#emails-view').innerHTML = `<h3>${mailbox.charAt(0).toUpperCase() + mailbox.slice(1)}</h3>`;
+
+  createMailboxList(mailbox);
+  
+}
+
+function createMailboxList(mailbox) {
+
+  divEmailsView = document.querySelector('#emails-view');
+
+  fetch(`/emails/${mailbox}`)
+  .then(response => response.json())
+  .then(emails => {
+
+      emails.forEach(email => {
+        const sender = email.sender;
+        const subject = email.subject; 
+        const horario = email.timestamp;
+        const recipients = email.recipients;
+
+        
+
+
+        const elementMail = document.createElement('div');
+        elementMail.className = 'mail-item'
+
+        if (mailbox === 'sent') {
+          elementMail.innerHTML = `<h5><strong>To: ${recipients}</strong></h5> <h5>${subject}</h5> <h6>${horario}</h6>`;
+        } else {
+          elementMail.innerHTML = `<h5><strong>${sender}</strong></h5> <h5>${subject}</h5> <h6>${horario}</h6>`;
+        }
+
+        elementMail.addEventListener('click', function() {
+            console.log('E-mail Clicked')
+        });
+        
+
+
+        if (email.read) {
+          elementMail.style.backgroundColor = '#c8c8c8'
+        }
+
+        divEmailsView.appendChild(elementMail);
+
+        console.log(sender, subject, horario);
+   
+      });
+      // Print emails
+      console.log(emails);
+
+      // ... do something else with emails ...
+  });
+};
+
+
+
+// Compose POST
+document.addEventListener('DOMContentLoaded', function() {
   formDOM = document.querySelector('#compose-form');
   formDOM.addEventListener("submit", (event) => { 
     // event.preventDefault();
@@ -43,17 +110,7 @@ function compose_email() {
           // Print result
           console.log(result);
       });
-  
+
     console.log(recipient, subject, body)
   })
-}
-
-function load_mailbox(mailbox) {
-  
-  // Show the mailbox and hide other views
-  document.querySelector('#emails-view').style.display = 'block';
-  document.querySelector('#compose-view').style.display = 'none';
-
-  // Show the mailbox name
-  document.querySelector('#emails-view').innerHTML = `<h3>${mailbox.charAt(0).toUpperCase() + mailbox.slice(1)}</h3>`;
-}
+});
