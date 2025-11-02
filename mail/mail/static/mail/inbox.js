@@ -184,7 +184,6 @@ function createMailView(email){
     <hr>
     
   `;
-  //<p>${body}</p>
 
   body.split('\n').forEach(linha => {
     let para = document.createElement('p');
@@ -200,25 +199,6 @@ function createMailView(email){
     composeReply(email);
   })
 
-  // const archivedBtn = document.querySelector('#archive-btn')
-  // archivedBtn.addEventListener('click', () => {
-  //   fetch(`/emails/${id_mail}`, {
-  //       method: 'PUT',
-  //       body: JSON.stringify({
-  //           archived: true
-  //       })
-  //     });
-  // })
-
-  // const unarchivedBtn = document.querySelector('#unarchive-btn')
-  // unarchivedBtn.addEventListener('click', () => {
-  //   fetch(`/emails/${id_mail}`, {
-  //       method: 'PUT',
-  //       body: JSON.stringify({
-  //           archived: false
-  //       })
-  //     });
-  // })
 
 };
 
@@ -232,7 +212,6 @@ function composeReply(email) {
 
   document.querySelector('#compose-recipients').value = recipients
 
-  // TODO: If the subject line already begins with Re: , no need to add it again.
   if (subject.includes('Re:')) {
     document.querySelector('#compose-subject').value = `${subject}`
   } else {
@@ -275,7 +254,7 @@ function composePost() {
 
   formDOM = document.querySelector('#compose-form');
   formDOM.addEventListener("submit", (event) => { 
-    // event.preventDefault();
+    event.preventDefault();
 
     const recipient = document.querySelector('#compose-recipients').value;
     const subject = document.querySelector('#compose-subject').value;
@@ -293,7 +272,8 @@ function composePost() {
       .then(result => {
           // Print result
           console.log(result);
-      });
+      })
+      .then(fetch(`/emails/sent`).then(load_mailbox('sent')));;
 
     console.log(recipient, subject, body);
   });
