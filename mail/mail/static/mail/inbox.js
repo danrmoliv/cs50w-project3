@@ -14,6 +14,7 @@ function compose_email() {
 
   // Show compose view and hide other views
   document.querySelector('#emails-view').style.display = 'none';
+  document.querySelector('#email-view').style.display = 'none';
   document.querySelector('#compose-view').style.display = 'block';
 
   // Clear out composition fields
@@ -28,6 +29,7 @@ function load_mailbox(mailbox) {
   
   // Show the mailbox and hide other views
   document.querySelector('#emails-view').style.display = 'block';
+  document.querySelector('#email-view').style.display = 'none';
   document.querySelector('#compose-view').style.display = 'none';
 
   // Show the mailbox name
@@ -93,9 +95,42 @@ function createMailboxList(mailbox) {
 document.addEventListener('DOMContentLoaded', function() {
 
   composePost();
-  loadMailDiv();
+  // loadMailDiv();
 
 });
+
+function createMailView(email){
+  
+  document.querySelector('#email-view').style.display = 'block';
+  document.querySelector('#emails-view').style.display = 'none';
+  document.querySelector('#compose-view').style.display = 'none';
+
+  const mailViewContainer = document.querySelector('#email-view')
+  mailViewContainer.innerHTML = ''
+
+  const sender = email.sender;
+  const recipients = email.recipients;
+  const horario = email.timestamp;
+  const subject = email.subject;
+  const body = email.body;
+
+  const mailViewDiv = document.createElement('div');
+  mailViewDiv.className = 'mail-view'
+
+  mailViewDiv.innerHTML = `
+    <h5><strong>From:</strong> ${sender}</h5>   
+    <h5><strong>To:</strong> ${recipients}</h5>   
+    <h5><strong>Subject:</strong> ${subject}</h5>   
+    <h5><strong>Timestamp:</strong> ${horario}</h5>   
+    <button class="btn btn-sm btn-outline-primary" id="reply">Reply</button>
+    <hr>
+    <p>${body}</p>
+    
+  `;
+  
+  mailViewContainer.appendChild(mailViewDiv);  
+
+};
 
 function loadMailDiv() {
   divMails = document.querySelectorAll('.mail-item')
@@ -108,11 +143,12 @@ function loadMailDiv() {
       .then(response => response.json())
       .then(email => {
           console.log(email);
+          createMailView(email);
       })
     });
   });
   
-}
+};
 
 
 function composePost() {
