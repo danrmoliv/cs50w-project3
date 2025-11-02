@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function createMailView(email){
-  
+   
   document.querySelector('#email-view').style.display = 'block';
   document.querySelector('#emails-view').style.display = 'none';
   document.querySelector('#compose-view').style.display = 'none';
@@ -113,22 +113,99 @@ function createMailView(email){
   const horario = email.timestamp;
   const subject = email.subject;
   const body = email.body;
+  const archived = email.archived;
 
   const mailViewDiv = document.createElement('div');
   mailViewDiv.className = 'mail-view'
 
+  // const archiveButton = ''
+  const archiveButton = document.createElement('button');
+  archiveButton.className = "btn btn-sm btn-outline-primary";
+  archiveButton.id = "archive-btn";
+  archiveButton.textContent = 'Archive';
+  archiveButton.style.display = 'none';
+
+  archiveButton.addEventListener('click', () => {
+    fetch(`/emails/${email.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+          archived: true
+      })
+    })
+    .then(archiveButton.style.display = 'none')
+    .then(unarchiveButton.style.display = 'block')
+    .then(fetch(`/emails/inbox`).then(load_mailbox('inbox')));
+
+    // load_mailbox('inbox')
+  });
+
+  mailViewContainer.appendChild(archiveButton);  
+
+  const unarchiveButton = document.createElement('button');
+  unarchiveButton.className = "btn btn-sm btn-outline-primary";
+  unarchiveButton.id = "unarchive-btn";
+  unarchiveButton.textContent = 'Unarchive';
+  unarchiveButton.style.display = 'none';
+
+  unarchiveButton.addEventListener('click', () => {
+    fetch(`/emails/${email.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+          archived: false
+      })
+    })
+    .then(unarchiveButton.style.display = 'none')
+    .then(archiveButton.style.display = 'block')
+    .then(fetch(`/emails/inbox`).then(load_mailbox('inbox')));
+    // load_mailbox('inbox');
+  });
+
+  mailViewContainer.appendChild(unarchiveButton);  
+
+  if (sender === currentUserEmail) {
+
+    console.log('sender = current')
+
+  } else if (archived) {
+    unarchiveButton.style.display = 'block';
+  
+  } else {
+    archiveButton.style.display = 'block'
+  }
+
   mailViewDiv.innerHTML = `
+    <br/>
     <h5><strong>From:</strong> ${sender}</h5>   
     <h5><strong>To:</strong> ${recipients}</h5>   
     <h5><strong>Subject:</strong> ${subject}</h5>   
     <h5><strong>Timestamp:</strong> ${horario}</h5>   
     <button class="btn btn-sm btn-outline-primary" id="reply">Reply</button>
+    
     <hr>
     <p>${body}</p>
-    
   `;
   
   mailViewContainer.appendChild(mailViewDiv);  
+
+  // const archivedBtn = document.querySelector('#archive-btn')
+  // archivedBtn.addEventListener('click', () => {
+  //   fetch(`/emails/${id_mail}`, {
+  //       method: 'PUT',
+  //       body: JSON.stringify({
+  //           archived: true
+  //       })
+  //     });
+  // })
+
+  // const unarchivedBtn = document.querySelector('#unarchive-btn')
+  // unarchivedBtn.addEventListener('click', () => {
+  //   fetch(`/emails/${id_mail}`, {
+  //       method: 'PUT',
+  //       body: JSON.stringify({
+  //           archived: false
+  //       })
+  //     });
+  // })
 
 };
 
@@ -144,7 +221,16 @@ function loadMailDiv() {
       .then(email => {
           console.log(email);
           createMailView(email);
-      })
+      });
+
+      fetch(`/emails/${id_mail}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+            read: true
+        })
+      });
+
+
     });
   });
   

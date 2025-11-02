@@ -36,5 +36,6 @@
 {% endblock %}
 
 {% block script %}
+    <script> const currentUserEmail = "{{ request.user.email }}"; </script>
     <script src="{% static 'mail/inbox.js' %}"></script>
 {% endblock %}
