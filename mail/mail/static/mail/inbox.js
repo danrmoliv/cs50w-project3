@@ -182,10 +182,23 @@ function createMailView(email){
     <button class="btn btn-sm btn-outline-primary" id="reply">Reply</button>
     
     <hr>
-    <p>${body}</p>
+    
   `;
+  //<p>${body}</p>
+
+  body.split('\n').forEach(linha => {
+    let para = document.createElement('p');
+    para.textContent = linha;
+    mailViewDiv.appendChild(para);
+
+  })
   
   mailViewContainer.appendChild(mailViewDiv);  
+
+  const btnReply = document.querySelector('#reply');
+  btnReply.addEventListener('click', () => {
+    composeReply(email);
+  })
 
   // const archivedBtn = document.querySelector('#archive-btn')
   // archivedBtn.addEventListener('click', () => {
@@ -208,6 +221,27 @@ function createMailView(email){
   // })
 
 };
+
+function composeReply(email) {
+  compose_email()
+
+  const recipients = email.sender;
+  const horario = email.timestamp;
+  const subject = email.subject;
+  const body = email.body;
+
+  document.querySelector('#compose-recipients').value = recipients
+
+  // TODO: If the subject line already begins with Re: , no need to add it again.
+  if (subject.includes('Re:')) {
+    document.querySelector('#compose-subject').value = `${subject}`
+  } else {
+    document.querySelector('#compose-subject').value = `Re: ${subject}`
+  };
+  
+  document.querySelector('#compose-body').value = `_____________________________________________________________________\nOn ${horario} ${recipients} wrote: \n${body}`;
+
+}
 
 function loadMailDiv() {
   divMails = document.querySelectorAll('.mail-item')
