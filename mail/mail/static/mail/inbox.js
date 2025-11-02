@@ -51,11 +51,9 @@ function createMailboxList(mailbox) {
         const horario = email.timestamp;
         const recipients = email.recipients;
 
-        
-
-
         const elementMail = document.createElement('div');
         elementMail.className = 'mail-item'
+        elementMail.id = `mail-id-${email.id}`
 
         if (mailbox === 'sent') {
           elementMail.innerHTML = `<h5><strong>To: ${recipients}</strong></h5> <h5>${subject}</h5> <h6>${horario}</h6>`;
@@ -63,9 +61,10 @@ function createMailboxList(mailbox) {
           elementMail.innerHTML = `<h5><strong>${sender}</strong></h5> <h5>${subject}</h5> <h6>${horario}</h6>`;
         }
 
-        elementMail.addEventListener('click', function() {
-            console.log('E-mail Clicked')
-        });
+        // elementMail.addEventListener('click', function(email) {
+        //     console.log('E-mail Clicked')
+        //     // console.log(email.className)
+        // });
         
 
 
@@ -81,14 +80,43 @@ function createMailboxList(mailbox) {
       // Print emails
       console.log(emails);
 
+      loadMailDiv();
+
       // ... do something else with emails ...
   });
+
 };
 
 
 
-// Compose POST
+// Event listener after DOM loaded
 document.addEventListener('DOMContentLoaded', function() {
+
+  composePost();
+  loadMailDiv();
+
+});
+
+function loadMailDiv() {
+  divMails = document.querySelectorAll('.mail-item')
+
+  divMails.forEach(divmail => {
+    divmail.addEventListener('click', () => {
+      const id_mail = divmail.id.split('-')[2]
+      
+      fetch(`/emails/${id_mail}`)
+      .then(response => response.json())
+      .then(email => {
+          console.log(email);
+      })
+    });
+  });
+  
+}
+
+
+function composePost() {
+
   formDOM = document.querySelector('#compose-form');
   formDOM.addEventListener("submit", (event) => { 
     // event.preventDefault();
@@ -111,6 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
           console.log(result);
       });
 
-    console.log(recipient, subject, body)
-  })
-});
+    console.log(recipient, subject, body);
+  });
+
+};
